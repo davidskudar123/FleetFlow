@@ -1,7 +1,9 @@
 ﻿using Fleet.Application.DTOs.Vehicles;
+using Fleet.Application.Exceptions;
 using Fleet.Application.Interfaces.Repositories;
 using Fleet.Application.Interfaces.Services;
 using Fleet.Application.Mappings;
+using FluentValidation;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,9 +16,15 @@ namespace Fleet.Application.Services
     {
         private readonly IVehicleRepository _vehicleRepository;
 
-        public VehicleService(IVehicleRepository vehicleRepository)
+        private readonly IValidator<CreateVehicleDto> _createValidator;
+
+        private readonly IValidator<UpdateVehicleDto> _updateValidator;
+
+        public VehicleService(IVehicleRepository vehicleRepository, IValidator<CreateVehicleDto> createValidator, IValidator<UpdateVehicleDto> updateValidator)
         {
             _vehicleRepository = vehicleRepository;
+            _createValidator = createValidator;
+            _updateValidator = updateValidator;
         }
 
         public async Task<IReadOnlyList<VehicleDto>> GetAllAsync(Guid companyId, CancellationToken cancellationToken = default)
@@ -38,6 +46,9 @@ namespace Fleet.Application.Services
 
         public async Task<VehicleDto> CreateAsync(CreateVehicleDto dto, Guid companyId, CancellationToken cancellationToken = default)
         {
+
+            await _createValidator.ValidateAndThrowAsync(dto, cancellationToken);
+
             var registrationNumber = dto.RegistrationNumber.Trim().ToUpperInvariant();
 
             var exists = await _vehicleRepository
@@ -48,7 +59,7 @@ namespace Fleet.Application.Services
 
             if (exists)
             {
-                throw new InvalidOperationException("Vehicle with this registration already exists.");
+                throw new ConflictException("Vehicle with this registration already exists.");
             }
 
             var vehicle = dto.ToEntity(companyId);
@@ -62,8 +73,9 @@ namespace Fleet.Application.Services
 
         public async Task<VehicleDto?> UpdateAsync(Guid id, UpdateVehicleDto dto, Guid companyId, CancellationToken cancellationToken = default)
         {
-            var vehicle = await _vehicleRepository
-                .GetByIdAsync(id, companyId, cancellationToken);
+            await _updateValidator.ValidateAndThrowAsync(dto, cancellationToken);
+
+            var vehicle = await _vehicleRepository.GetByIdAsync(id, companyId, cancellationToken);
 
             if (vehicle is null)
             {
@@ -81,8 +93,7 @@ namespace Fleet.Application.Services
 
             if (exists)
             {
-                throw new InvalidOperationException(
-                    "Vehicle with this registration already exists.");
+                throw new ConflictException("Vehicle with this registration already exists.");
             }
 
             vehicle.ApplyUpdate(dto);

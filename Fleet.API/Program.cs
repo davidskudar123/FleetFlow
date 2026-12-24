@@ -1,3 +1,4 @@
+using Fleet.API.Middleware;
 using Fleet.Application;
 using Fleet.Infrastructure;
 
@@ -16,8 +17,13 @@ builder.Services.AddApplication();
 
 builder.Services.AddInfrastructure(connectionString);
 
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+
+builder.Services.AddProblemDetails();
 
 var app = builder.Build();
+
+app.UseExceptionHandler();
 
 if (app.Environment.IsDevelopment())
 {

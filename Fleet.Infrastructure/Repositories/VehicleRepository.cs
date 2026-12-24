@@ -1,7 +1,9 @@
-﻿using Fleet.Application.Interfaces.Repositories;
+﻿using Fleet.Application.Exceptions;
+using Fleet.Application.Interfaces.Repositories;
 using Fleet.Domain.Entities;
 using Fleet.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -67,7 +69,18 @@ namespace Fleet.Infrastructure.Repositories
 
         public async Task SaveChangesAsync(CancellationToken cancellationToken = default)
         {
-            await _context.SaveChangesAsync(cancellationToken);
+            try
+            {
+                await _context.SaveChangesAsync(cancellationToken);
+            }
+            catch (DbUpdateException ex)
+                when (ex.InnerException is PostgresException pg
+                      && pg.SqlState == PostgresErrorCodes.UniqueViolation
+                      && pg.ConstraintName ==
+                          "IX_Vehicles_CompanyId_RegistrationNumber")
+            {
+                throw new ConflictException("Vehicle with this registration already exists.", ex);
+            }
         }
     }
 }
