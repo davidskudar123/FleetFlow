@@ -1,0 +1,19 @@
+services:
+  fleet-db:
+    image: postgres:16
+    container_name: fleetflow-fleet-db
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: fleet_db
+      POSTGRES_USER: fleet_user
+      POSTGRES_PASSWORD: ${FLEET_DB_PASSWORD}
+
+    ports:
+      - "127.0.0.1:5433:5432"
+
+    volumes:
+      - fleet-db-data:/var/lib/postgresql/data
+
+volumes:
+  fleet-db-data:
