@@ -1,3 +1,4 @@
+using Fleet.Application.DTOs.Common;
 using Fleet.Application.DTOs.Vehicles;
 using Fleet.Application.Interfaces.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -19,11 +20,11 @@ namespace Fleet.API.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<IReadOnlyList<VehicleDto>>> GetAll(CancellationToken cancellationToken)
+        public async Task<ActionResult<PagedResult<VehicleDto>>> GetAll([FromQuery] VehicleQueryParameters parameters, CancellationToken cancellationToken)
         {
-            var vehicles = await _vehicleService.GetAllAsync(CompanyId, cancellationToken);
+            var result = await _vehicleService.GetAllAsync(parameters, CompanyId, cancellationToken);
 
-            return Ok(vehicles);
+            return Ok(result);
         }
 
         [HttpGet("{id:guid}")]

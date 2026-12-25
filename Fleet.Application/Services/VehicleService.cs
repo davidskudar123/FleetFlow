@@ -1,4 +1,5 @@
-﻿using Fleet.Application.DTOs.Vehicles;
+﻿using Fleet.Application.DTOs.Common;
+using Fleet.Application.DTOs.Vehicles;
 using Fleet.Application.Exceptions;
 using Fleet.Application.Interfaces.Repositories;
 using Fleet.Application.Interfaces.Services;
@@ -20,20 +21,32 @@ namespace Fleet.Application.Services
 
         private readonly IValidator<UpdateVehicleDto> _updateValidator;
 
-        public VehicleService(IVehicleRepository vehicleRepository, IValidator<CreateVehicleDto> createValidator, IValidator<UpdateVehicleDto> updateValidator)
+        private readonly IValidator<VehicleQueryParameters> _queryValidator;
+
+        public VehicleService(IVehicleRepository vehicleRepository, IValidator<CreateVehicleDto> createValidator, IValidator<UpdateVehicleDto> updateValidator, IValidator<VehicleQueryParameters> queryValidator)
         {
             _vehicleRepository = vehicleRepository;
             _createValidator = createValidator;
             _updateValidator = updateValidator;
+            _queryValidator = queryValidator;
         }
 
-        public async Task<IReadOnlyList<VehicleDto>> GetAllAsync(Guid companyId, CancellationToken cancellationToken = default)
+        public async Task<PagedResult<VehicleDto>> GetAllAsync(VehicleQueryParameters parameters, Guid companyId, CancellationToken cancellationToken = default)
         {
-            var vehicles = await _vehicleRepository.GetAllAsync(companyId, cancellationToken);
+            await _queryValidator.ValidateAndThrowAsync(parameters, cancellationToken);
 
-            return vehicles
-                .Select(vehicle => vehicle.ToDto())
-                .ToList();
+            var result = await _vehicleRepository.GetAllAsync(parameters, companyId, cancellationToken);
+
+            return new PagedResult<VehicleDto>
+            {
+                Items = result.Items
+                    .Select(vehicle => vehicle.ToDto())
+                    .ToList(),
+
+                TotalCount = result.TotalCount,
+                Page = result.Page,
+                PageSize = result.PageSize
+            };
         }
 
         public async Task<VehicleDto?> GetByIdAsync(Guid id, Guid companyId, CancellationToken cancellationToken = default)
