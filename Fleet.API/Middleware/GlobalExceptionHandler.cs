@@ -51,6 +51,17 @@ public class GlobalExceptionHandler : IExceptionHandler
 
                 break;
 
+            case NotFoundException notFoundException:
+
+                problemDetails = new ProblemDetails
+                {
+                    Status = StatusCodes.Status404NotFound,
+                    Title = "Not Found",
+                    Detail = notFoundException.Message
+                };
+
+                break;
+
             default:
 
                 _logger.LogError(exception, "An unexpected error occurred.");
