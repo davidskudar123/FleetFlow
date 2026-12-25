@@ -18,5 +18,7 @@ namespace Fleet.Application.Interfaces.Repositories
         void Delete(VehicleDocument document);
 
         Task SaveChangesAsync(CancellationToken cancellationToken = default);
+
+        Task<IReadOnlyList<VehicleDocument>> GetExpiringAsync(Guid companyId, DateOnly today, DateOnly until, bool includeExpired, CancellationToken cancellationToken = default);
     }
 }

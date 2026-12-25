@@ -10,14 +10,13 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
-        services.AddScoped<IVehicleService,
-            VehicleService>();
+        services.AddScoped<IVehicleService, VehicleService>();
 
-        services.AddScoped<IVehicleDocumentService,
-            VehicleDocumentService>();
+        services.AddScoped<IVehicleDocumentService, VehicleDocumentService>();
 
-        services.AddValidatorsFromAssemblyContaining
-            <CreateVehicleValidator>();
+        services.AddValidatorsFromAssemblyContaining<CreateVehicleValidator>();
+
+        services.AddScoped<IFleetDashboardService, FleetDashboardService>();
 
         return services;
     }

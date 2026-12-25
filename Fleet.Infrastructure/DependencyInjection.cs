@@ -16,6 +16,8 @@ public static class DependencyInjection
 
         services.AddScoped<IVehicleDocumentRepository, VehicleDocumentRepository>();
 
+        services.AddScoped<IFleetDashboardRepository, FleetDashboardRepository>();
+
         return services;
     }
 }

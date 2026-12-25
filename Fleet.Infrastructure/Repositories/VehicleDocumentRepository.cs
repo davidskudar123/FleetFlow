@@ -56,5 +56,24 @@ namespace Fleet.Infrastructure.Repositories
             await _context.SaveChangesAsync(
                 cancellationToken);
         }
+
+        public async Task<IReadOnlyList<VehicleDocument>> GetExpiringAsync(Guid companyId, DateOnly today, DateOnly until, bool includeExpired, CancellationToken cancellationToken = default)
+        {
+            IQueryable<VehicleDocument> query =
+                _context.VehicleDocuments
+                    .AsNoTracking()
+                    .Include(d => d.Vehicle)
+                    .Where(d =>
+                        d.Vehicle.CompanyId == companyId &&
+                        d.ExpiryDate <= until);
+
+            if (!includeExpired)
+            {
+                query = query.Where(d =>
+                    d.ExpiryDate >= today);
+            }
+
+            return await query.OrderBy(d => d.ExpiryDate).ThenBy(d => d.Id).ToListAsync(cancellationToken);
+        }
     }
 }

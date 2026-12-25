@@ -18,5 +18,7 @@ namespace Fleet.Application.Interfaces.Services
         Task<VehicleDocumentDto> UpdateAsync(Guid id, Guid vehicleId, SaveVehicleDocumentDto dto, Guid companyId, CancellationToken cancellationToken = default);
 
         Task DeleteAsync(Guid id, Guid vehicleId, Guid companyId, CancellationToken cancellationToken = default);
+
+        Task<IReadOnlyList<ExpiringDocumentDto>>GetExpiringAsync(ExpiringDocumentQuery parameters, Guid companyId, CancellationToken cancellationToken = default);
     }
 }
