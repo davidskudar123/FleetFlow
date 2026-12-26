@@ -9,6 +9,9 @@
 
 # Test results
 TestResults/
+coverage/
+*.coverage
+*.coveragexml
 
 # React
 node_modules/

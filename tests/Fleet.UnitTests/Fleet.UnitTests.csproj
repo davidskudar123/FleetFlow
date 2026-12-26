@@ -15,10 +15,10 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
   </ItemGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="..\Fleet.Application\Fleet.Application.csproj" />
-    <ProjectReference Include="..\Fleet.Domain\Fleet.Domain.csproj" />
-  </ItemGroup>
+<ItemGroup>
+  <ProjectReference Include="..\..\src\Services\Fleet\Fleet.Application\Fleet.Application.csproj" />
+  <ProjectReference Include="..\..\src\Services\Fleet\Fleet.Domain\Fleet.Domain.csproj" />
+</ItemGroup>
 
   <ItemGroup>
     <Using Include="Xunit" />
