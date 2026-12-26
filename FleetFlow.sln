@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
-VisualStudioVersion = 17.14.38010.16 d17.14
+VisualStudioVersion = 17.14.38010.16
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{02EA681E-C7D8-13C7-8484-4AC65E1B71E8}"
 EndProject
@@ -27,6 +27,14 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution 
 		docker-compose.yml = docker-compose.yml
 	EndProjectSection
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{01967C25-4910-4809-8AF8-E4B8564D97FC}"
+	ProjectSection(SolutionItems) = preProject
+		.env = .env
+		docker-compose.yml = docker-compose.yml
+	EndProjectSection
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Fleet.UnitTests", "Fleet.UnitTests\Fleet.UnitTests.csproj", "{E35AF6A8-5383-4843-A579-595D5981851E}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -49,6 +57,10 @@ Global
 		{C13C8759-9C9C-4F95-8749-508C2753CD44}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{C13C8759-9C9C-4F95-8749-508C2753CD44}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{C13C8759-9C9C-4F95-8749-508C2753CD44}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E35AF6A8-5383-4843-A579-595D5981851E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E35AF6A8-5383-4843-A579-595D5981851E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E35AF6A8-5383-4843-A579-595D5981851E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E35AF6A8-5383-4843-A579-595D5981851E}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -62,6 +74,7 @@ Global
 		{6400E0C8-5CB3-459D-AB76-8BB03F448805} = {69B5F9A2-8E13-478E-BC9A-8601BFC624F9}
 		{02532AC6-B092-45A7-B09B-2B495B6BECDB} = {69B5F9A2-8E13-478E-BC9A-8601BFC624F9}
 		{C13C8759-9C9C-4F95-8749-508C2753CD44} = {69B5F9A2-8E13-478E-BC9A-8601BFC624F9}
+		{E35AF6A8-5383-4843-A579-595D5981851E} = {01967C25-4910-4809-8AF8-E4B8564D97FC}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {3BDD757A-1E73-421C-920E-BC78CD97F9FF}
