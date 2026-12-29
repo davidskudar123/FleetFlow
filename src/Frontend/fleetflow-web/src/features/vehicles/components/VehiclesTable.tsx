@@ -1,4 +1,6 @@
 import {
+  IconButton,
+  Stack,
   Table,
   TableBody,
   TableCell,
@@ -6,8 +8,13 @@ import {
   TableHead,
   TableRow,
   TableSortLabel,
+  Tooltip,
   Typography,
 } from '@mui/material';
+
+import EditIcon from '@mui/icons-material/Edit';
+
+import DeleteIcon from '@mui/icons-material/Delete';
 
 import VehicleStatusChip from './VehicleStatusChip';
 
@@ -22,6 +29,7 @@ import type {
 
 
 interface VehiclesTableProps {
+
   vehicles: Vehicle[];
 
   sortBy: VehicleSortField;
@@ -29,6 +37,10 @@ interface VehiclesTableProps {
   descending: boolean;
 
   onSortChange: (field: VehicleSortField) => void;
+
+  onEdit: (vehicle: Vehicle) => void;
+
+  onDelete: (vehicle: Vehicle) => void;
 }
 
 
@@ -64,17 +76,22 @@ export default function VehiclesTable({
   sortBy,
   descending,
   onSortChange,
+  onEdit,
+  onDelete,
 }: VehiclesTableProps) {
 
   return (
+
     <TableContainer>
 
-      <Table sx={{ minWidth: 850 }}>
+      <Table sx={{ minWidth: 950 }}>
 
         <TableHead>
+
           <TableRow>
 
             {sortableColumns.map((column) => (
+
               <TableCell
                 key={column.field}
                 sortDirection={
@@ -95,13 +112,18 @@ export default function VehiclesTable({
                     onSortChange(column.field)
                   }
                 >
+
                   {column.label}
+
                 </TableSortLabel>
 
               </TableCell>
+
             ))}
 
+
             <TableCell>Type</TableCell>
+
 
             <TableCell
               sortDirection={
@@ -110,6 +132,7 @@ export default function VehiclesTable({
                   : false
               }
             >
+
               <TableSortLabel
                 active={sortBy === 'status'}
                 direction={
@@ -119,39 +142,55 @@ export default function VehiclesTable({
                 }
                 onClick={() => onSortChange('status')}
               >
+
                 Status
+
               </TableSortLabel>
+
+            </TableCell>
+
+
+            <TableCell align="right">
+              Actions
             </TableCell>
 
           </TableRow>
+
         </TableHead>
 
 
         <TableBody>
 
           {vehicles.map((vehicle) => (
+
             <TableRow key={vehicle.id} hover>
 
               <TableCell>
+
                 <Typography
                   variant="body2"
                   sx={{ fontWeight: 600 }}
                 >
                   {vehicle.registrationNumber}
                 </Typography>
+
               </TableCell>
+
 
               <TableCell>
                 {vehicle.brand}
               </TableCell>
 
+
               <TableCell>
                 {vehicle.model}
               </TableCell>
 
+
               <TableCell>
                 {vehicle.productionYear}
               </TableCell>
+
 
               <TableCell>
                 {vehicle.mileage !== null
@@ -159,32 +198,86 @@ export default function VehiclesTable({
                   : '—'}
               </TableCell>
 
+
               <TableCell>
                 {vehicleTypeLabels[vehicle.type] ?? 'Unknown'}
               </TableCell>
 
+
               <TableCell>
+
                 <VehicleStatusChip
                   status={vehicle.status}
                 />
+
+              </TableCell>
+
+
+              <TableCell align="right">
+
+                <Stack
+                  direction="row"
+                  spacing={1}
+                  sx={{ justifyContent: 'flex-end' }}
+                >
+
+                  <Tooltip title="Edit vehicle">
+
+                    <IconButton
+                      color="primary"
+                      size="small"
+                      aria-label={`Edit ${vehicle.registrationNumber}`}
+                      onClick={() => onEdit(vehicle)}
+                    >
+
+                      <EditIcon fontSize="small" />
+
+                    </IconButton>
+
+                  </Tooltip>
+
+
+                  <Tooltip title="Delete vehicle">
+
+                    <IconButton
+                      color="error"
+                      size="small"
+                      aria-label={`Delete ${vehicle.registrationNumber}`}
+                      onClick={() => onDelete(vehicle)}
+                    >
+
+                    <DeleteIcon fontSize="small" />
+                    </IconButton>
+
+                  </Tooltip>
+
+                </Stack>
+
               </TableCell>
 
             </TableRow>
+
           ))}
 
 
           {vehicles.length === 0 && (
+
             <TableRow>
+
               <TableCell
-                colSpan={7}
+                colSpan={8}
                 align="center"
                 sx={{ py: 6 }}
               >
+
                 <Typography color="text.secondary">
                   No vehicles found.
                 </Typography>
+
               </TableCell>
+
             </TableRow>
+
           )}
 
         </TableBody>

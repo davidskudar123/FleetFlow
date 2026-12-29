@@ -8,12 +8,15 @@ import {
   CardContent,
   CircularProgress,
   LinearProgress,
+  Snackbar,
   Stack,
   TablePagination,
   Typography,
 } from '@mui/material';
 
 import RefreshIcon from '@mui/icons-material/Refresh';
+
+import AddIcon from '@mui/icons-material/Add';
 
 import { useDebounce } from '../../hooks/useDebounce';
 
@@ -23,7 +26,14 @@ import VehicleFilters from './components/VehicleFilters';
 
 import VehiclesTable from './components/VehiclesTable';
 
+import VehicleFormDialog
+  from './components/VehicleFormDialog';
+
+import DeleteVehicleDialog
+  from './components/DeleteVehicleDialog';
+
 import type {
+  Vehicle,
   VehicleType,
   VehicleStatus,
   VehicleSortField,
@@ -34,6 +44,7 @@ import type {
 export default function VehiclesPage() {
 
   // Search and filters
+
   const [search, setSearch] = useState('');
 
   const [type, setType] =
@@ -44,12 +55,14 @@ export default function VehiclesPage() {
 
 
   // Pagination
+
   const [page, setPage] = useState(0);
 
   const [pageSize, setPageSize] = useState(10);
 
 
   // Sorting
+
   const [sortBy, setSortBy] =
     useState<VehicleSortField>('registrationNumber');
 
@@ -57,12 +70,33 @@ export default function VehiclesPage() {
     useState(false);
 
 
+  // Dialogs
+
+  const [formOpen, setFormOpen] =
+    useState(false);
+
+  const [editingVehicle, setEditingVehicle] =
+    useState<Vehicle | null>(null);
+
+  const [deletingVehicle, setDeletingVehicle] =
+    useState<Vehicle | null>(null);
+
+
+  // Notifications
+
+  const [successMessage, setSuccessMessage] =
+    useState<string | null>(null);
+
+
   // Debounced search
+
   const debouncedSearch = useDebounce(search, 400);
 
 
-  // API query parameters
+  // Query parameters
+
   const parameters: VehicleQueryParameters = {
+
     search: debouncedSearch.trim() || undefined,
 
     type: type === '' ? undefined : type,
@@ -80,53 +114,13 @@ export default function VehiclesPage() {
 
 
   // Fetch vehicles
+
   const vehiclesQuery = useVehicles(parameters);
 
-
-  function handleSearchChange(value: string) {
-    setSearch(value);
-    setPage(0);
-  }
-
-
-  function handleTypeChange(value: VehicleType | '') {
-    setType(value);
-    setPage(0);
-  }
-
-
-  function handleStatusChange(
-    value: VehicleStatus | ''
-  ) {
-    setStatus(value);
-    setPage(0);
-  }
-
-
-  function handleSortChange(field: VehicleSortField) {
-
-    if (sortBy === field) {
-      setDescending(previous => !previous);
-    } else {
-      setSortBy(field);
-      setDescending(false);
-    }
-
-    setPage(0);
-  }
-
-
-  function handleResetFilters() {
-    setSearch('');
-    setType('');
-    setStatus('');
-    setPage(0);
-    setSortBy('registrationNumber');
-    setDescending(false);
-  }
-
-
   const result = vehiclesQuery.data;
+
+
+  // Pagination helpers
 
   const searchIsPending = search !== debouncedSearch;
 
@@ -138,7 +132,129 @@ export default function VehiclesPage() {
     result !== undefined && page > lastPage;
 
 
+  // Filter handlers
+
+  function handleSearchChange(value: string) {
+
+    setSearch(value);
+
+    setPage(0);
+  }
+
+
+  function handleTypeChange(
+    value: VehicleType | ''
+  ) {
+
+    setType(value);
+
+    setPage(0);
+  }
+
+
+  function handleStatusChange(
+    value: VehicleStatus | ''
+  ) {
+
+    setStatus(value);
+
+    setPage(0);
+  }
+
+
+  function handleSortChange(
+    field: VehicleSortField
+  ) {
+
+    if (sortBy === field) {
+
+      setDescending(previous => !previous);
+
+    } else {
+
+      setSortBy(field);
+
+      setDescending(false);
+    }
+
+    setPage(0);
+  }
+
+
+  function handleResetFilters() {
+
+    setSearch('');
+
+    setType('');
+
+    setStatus('');
+
+    setPage(0);
+
+    setSortBy('registrationNumber');
+
+    setDescending(false);
+  }
+
+
+  // Dialog handlers
+
+  function handleAddVehicle() {
+
+    setEditingVehicle(null);
+
+    setFormOpen(true);
+  }
+
+
+  function handleEditVehicle(vehicle: Vehicle) {
+
+    setEditingVehicle(vehicle);
+
+    setFormOpen(true);
+  }
+
+
+  function handleDeleteVehicle(vehicle: Vehicle) {
+
+    setDeletingVehicle(vehicle);
+  }
+
+
+  function handleCloseForm() {
+
+    setFormOpen(false);
+
+    setEditingVehicle(null);
+  }
+
+
+  function handleCloseDeleteDialog() {
+
+    setDeletingVehicle(null);
+  }
+
+
+  function handleMutationSuccess(
+    message: string
+  ) {
+
+    setSuccessMessage(message);
+  }
+
+
+  function handleDeleteSuccess(
+    message: string
+  ) {
+
+    setSuccessMessage(message);
+
+    setPage(0);
+  }
+
+
   return (
+
     <Stack spacing={3}>
 
       {/* Page header */}
@@ -154,6 +270,7 @@ export default function VehiclesPage() {
       >
 
         <Box>
+
           <Typography variant="h4">
             Vehicles
           </Typography>
@@ -164,26 +281,42 @@ export default function VehiclesPage() {
           >
             Manage and monitor your fleet vehicles.
           </Typography>
+
         </Box>
 
-        <Button
-          variant="outlined"
-          startIcon={<RefreshIcon />}
-          onClick={() => {
-            void vehiclesQuery.refetch();
-          }}
-          disabled={vehiclesQuery.isFetching}
-        >
-          Refresh
-        </Button>
+
+        <Stack direction="row" spacing={2}>
+
+          <Button
+            variant="outlined"
+            startIcon={<RefreshIcon />}
+            onClick={() => {
+              void vehiclesQuery.refetch();
+            }}
+            disabled={vehiclesQuery.isFetching}
+          >
+            Refresh
+          </Button>
+
+
+          <Button
+            variant="contained"
+            startIcon={<AddIcon />}
+            onClick={handleAddVehicle}
+          >
+            Add vehicle
+          </Button>
+
+        </Stack>
 
       </Box>
 
 
-      <Card>
-        <CardContent>
+      {/* Main vehicles card */}
 
-          {/* Filters */}
+      <Card>
+
+        <CardContent>
 
           <VehicleFilters
             search={search}
@@ -196,17 +329,20 @@ export default function VehiclesPage() {
           />
 
 
-          {/* Background fetching indicator */}
+          {/* Background fetching */}
 
           {vehiclesQuery.isFetching &&
             !vehiclesQuery.isPending && (
+
               <LinearProgress sx={{ mb: 2 }} />
+
             )}
 
 
           {/* Loading state */}
 
           {vehiclesQuery.isPending && (
+
             <Box
               sx={{
                 display: 'flex',
@@ -215,14 +351,18 @@ export default function VehiclesPage() {
                 minHeight: 240,
               }}
             >
+
               <CircularProgress />
+
             </Box>
+
           )}
 
 
           {/* Error state */}
 
           {vehiclesQuery.isError && (
+
             <Alert
               severity="error"
               action={
@@ -236,15 +376,19 @@ export default function VehiclesPage() {
                 </Button>
               }
             >
+
               Unable to load vehicles.
               Please check if the Fleet API is running.
+
             </Alert>
+
           )}
 
 
           {/* Success state */}
 
           {!vehiclesQuery.isError && result && (
+
             <>
 
               <Typography
@@ -252,10 +396,14 @@ export default function VehiclesPage() {
                 color="text.secondary"
                 sx={{ mb: 2 }}
               >
+
                 {result.totalCount} vehicle(s) found
+
               </Typography>
 
+
               {pageOutOfRange ? (
+
                 <Alert
                   severity="info"
                   action={
@@ -267,9 +415,13 @@ export default function VehiclesPage() {
                     </Button>
                   }
                 >
+
                   This page is no longer available.
+
                 </Alert>
+
               ) : (
+
                 <>
 
                   <VehiclesTable
@@ -277,7 +429,10 @@ export default function VehiclesPage() {
                     sortBy={sortBy}
                     descending={descending}
                     onSortChange={handleSortChange}
+                    onEdit={handleEditVehicle}
+                    onDelete={handleDeleteVehicle}
                   />
+
 
                   <TablePagination
                     component="div"
@@ -296,23 +451,84 @@ export default function VehiclesPage() {
                     }
 
                     onPageChange={(_, newPage) => {
+
                       setPage(newPage);
                     }}
 
                     onRowsPerPageChange={(event) => {
-                      setPageSize(Number(event.target.value));
+
+                      setPageSize(
+                        Number(event.target.value)
+                      );
+
                       setPage(0);
                     }}
                   />
 
                 </>
+
               )}
 
             </>
+
           )}
 
         </CardContent>
+
       </Card>
+
+
+      {/* Add / Edit dialog */}
+
+      {formOpen && (
+
+        <VehicleFormDialog
+          key={editingVehicle?.id ?? 'new'}
+          vehicle={editingVehicle}
+          onClose={handleCloseForm}
+          onSuccess={handleMutationSuccess}
+        />
+
+      )}
+
+
+      {/* Delete dialog */}
+
+      {deletingVehicle && (
+
+        <DeleteVehicleDialog
+          key={deletingVehicle.id}
+          vehicle={deletingVehicle}
+          onClose={handleCloseDeleteDialog}
+          onSuccess={handleDeleteSuccess}
+        />
+
+      )}
+
+
+      {/* Success notification */}
+
+      <Snackbar
+        open={successMessage !== null}
+        autoHideDuration={4000}
+        onClose={() => setSuccessMessage(null)}
+        anchorOrigin={{
+          vertical: 'bottom',
+          horizontal: 'right',
+        }}
+      >
+
+        <Alert
+          severity="success"
+          variant="filled"
+          onClose={() => setSuccessMessage(null)}
+        >
+
+          {successMessage}
+
+        </Alert>
+
+      </Snackbar>
 
     </Stack>
   );

@@ -100,3 +100,18 @@ export const vehicleStatusLabels: Record<
   [VehicleStatus.InService]: 'In service',
   [VehicleStatus.Inactive]: 'Inactive',
 };
+
+export interface CreateVehicleDto {
+  registrationNumber: string;
+  vin: string;
+  brand: string;
+  model: string;
+  productionYear: number;
+  mileage: number | null;
+  type: VehicleType;
+  notes: string | null;
+}
+
+export interface UpdateVehicleDto extends CreateVehicleDto {
+  status: VehicleStatus;
+}

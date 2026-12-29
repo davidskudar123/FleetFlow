@@ -9,6 +9,10 @@ import type {
   VehicleQueryParameters,
 } from '../types/vehicle.types';
 
+import type {
+  CreateVehicleDto,
+  UpdateVehicleDto,
+} from '../types/vehicle.types';
 
 export async function getVehicles(
   parameters: VehicleQueryParameters,
@@ -39,4 +43,36 @@ export async function getVehicleById(
   );
 
   return response.data;
+}
+export async function createVehicle(
+  vehicle: CreateVehicleDto
+): Promise<Vehicle> {
+
+  const response = await axiosClient.post<Vehicle>(
+    '/vehicles',
+    vehicle
+  );
+
+  return response.data;
+}
+
+export async function updateVehicle(
+  id: string,
+  vehicle: UpdateVehicleDto
+): Promise<Vehicle> {
+
+  const response = await axiosClient.put<Vehicle>(
+    `/vehicles/${id}`,
+    vehicle
+  );
+
+  return response.data;
+}
+
+
+export async function deleteVehicle(
+  id: string
+): Promise<void> {
+
+  await axiosClient.delete(`/vehicles/${id}`);
 }
