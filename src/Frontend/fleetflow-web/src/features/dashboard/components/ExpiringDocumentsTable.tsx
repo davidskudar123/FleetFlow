@@ -25,10 +25,7 @@ interface ExpiringDocumentsTableProps {
   documents: ExpiringDocument[];
 }
 
-const documentTypeLabels: Record<
-  VehicleDocumentType,
-  string
-> = {
+const documentTypeLabels: Record<VehicleDocumentType, string> = {
   [VehicleDocumentType.Registration]:
     'Registration',
 
@@ -48,9 +45,7 @@ const documentTypeLabels: Record<
     'Other',
 };
 
-function getStatusColor(
-  status: DocumentExpiryStatus
-): 'success' | 'warning' | 'error' {
+function getStatusColor(status: DocumentExpiryStatus): 'success' | 'warning' | 'error' {
   switch (status) {
     case DocumentExpiryStatus.Expired:
     case DocumentExpiryStatus.Critical:
